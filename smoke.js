@@ -1,0 +1,20 @@
+import {chromium} from 'playwright'
+const browser=await chromium.launch({channel:'msedge',args:['--enable-unsafe-swiftshader']})
+try{
+const page=await browser.newPage({viewport:{width:960,height:540}})
+page.on('pageerror',console.error)
+page.on('response',r=>{if(r.status()>=400)console.log(r.url())})
+page.on('console',m=>{if(m.type()==='error')console.log(m.text())})
+await page.goto('http://localhost:5173')
+await page.waitForSelector('#start',{timeout:15000})
+await page.waitForTimeout(1200)
+await page.screenshot({path:'shots/home.jpg'})
+await page.click('#start')
+await page.waitForTimeout(1500)
+await page.screenshot({path:'shots/run.jpg'})
+await page.keyboard.press('Escape')
+await page.click('#levels')
+await page.click('[data-level="19"]')
+await page.waitForSelector('#speed')
+console.log(await page.locator('header').innerText())
+}finally{await browser.close()}
